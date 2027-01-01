@@ -1,73 +1,64 @@
-# Camilo Echeverri Tamayo - Mateo Echeverri
-# Test Plan - Taller 1
-## Objetivo
-El objetivo de este plan de pruebas es asegurar que la calculadora de crédito y amortización en la página web funcione correctamente con diversas entradas y produzca los resultados esperados. Los casos de prueba se automatizarán utilizando Selenium.
+# ¡Pum! Duelo en el pueblo
 
-## Alcance
-Los casos de prueba abordarán las siguientes funcionalidades:
+Juego de roles ocultos al estilo **Bang!**, en español y con sabor colombiano, para 3 a 7 personas en la red local.
+Un equipo (computador o celular Android) hace de servidor y los demás entran desde el navegador. No instala dependencias ni necesita internet para jugar.
 
-Ingreso de datos válidos y cálculo correcto de la amortización.
-Verificación de mensajes de error con datos inválidos.
-Validación de campos obligatorios.
-Verificación de la funcionalidad de reinicio de la calculadora.
-Validación de la interfaz de usuario.
+## Desde un computador
 
-## Casos de prueba
+1. Instala [Node.js](https://nodejs.org) 18 o superior.
+2. En la carpeta del juego: `node server.js` (en Windows, doble clic en `iniciar.bat`).
+3. Abre `http://localhost:3000`. Ahí sale un código QR para que los demás entren con el celular.
 
-### Caso de prueba 1: Cálculo correcto de amortización con datos válidos
-**Descripción:** Verificar que la calculadora produce resultados correctos cuando se ingresan datos válidos.
+Si Windows pregunta por el firewall, permite el acceso en **redes privadas**.
 
-**Pasos:**
-1. Navegar a la página web.
-2. Ingresar un monto de crédito válido (por ejemplo, 100,000).
-3. Ingresar una tasa de interés válida (por ejemplo, 5%).
-4. Ingresar un plazo válido (por ejemplo, 12 meses).
-5. Hacer clic en el botón "Calcular".
-6. Validar que el valor final del cálculo siempre será una deuda de 0.
+## Con un celular Android como servidor
 
-**Resultado esperado:** La calculadora muestra un plan de amortización correcto con una deuda final de 0.
+1. Instala [Termux](https://f-droid.org/packages/com.termux/) desde F-Droid.
+2. En Termux:
 
-### Caso de prueba 2: Mensajes de error con datos inválidos
-**Descripción:** Verificar que se muestran mensajes de error apropiados cuando se ingresan datos inválidos.
+   ```sh
+   pkg install -y git nodejs-lts
+   git clone -b claude/kind-turing-4oq00o https://github.com/Camiloet99/topicosavanzados.git pum
+   bash pum/celular.sh
+   ```
 
-**Pasos:**
-1. Navegar a la página web.
-2. Ingresar una fecha inválida.
-3. Ingresar un valor muy alto para el campo de intereses.
-4. Ingresar un plazo inválido (por ejemplo, "1 año").
-5. Seleccionar un valor para el campo de método de pago.
-6. Presionar en el botón de calcular.
-7. Validar que existe una alerta de error por los campos mal ingresados.
-8. Validar que tras el error, los campos con valores inválidos son editables.
+3. Abre `http://localhost:3000` en ese mismo celular y juega normal; los demás escanean el QR.
 
-**Resultado esperado:** La calculadora muestra mensajes de error indicando que los datos ingresados son inválidos.
+Sin wifi también sirve: activa la zona wifi del celular y que los demás se conecten a ella. Si el QR no aparece, usa la IP que muestra Android en los ajustes de red, con `:3000` al final.
+En iPhone no se puede correr el servidor, pero sí jugar.
 
-### Caso de prueba 3: Validación de campos obligatorios
-**Descripción:** Verificar que todos los campos obligatorios deben completarse antes de realizar el cálculo.
+## La sesión
 
-**Pasos:**
-1. Navegar a la página web.
-2. Dejar uno o más campos obligatorios en blanco.
-3. Hacer clic en el botón "Calcular".
-4. Validar mensajes de error asociados a campos obligatorios faltantes.
-5. Validar que se lanza error por falta de tasa de interés.
-6. Validar que no se genera ningún cuadro de resultados con la ausencia de la tasa de interés.
-7. Completar los datos con valores razonables.
-8. Validar la aparición de la tabla de cálculos.
+- El primero que entra organiza: agrega bots, saca jugadores y empieza.
+- Si la partida ya empezó, quien llegue puede tomar el puesto de un bot o quedar listo para la próxima.
+- Si alguien se desconecta, vuelve a su puesto al abrir la página de nuevo. Mientras tanto se puede tocar su nombre y dejar que un bot juegue por esa persona.
+- Un computador o televisor que abra la página sin entrar a la mesa sirve de tablero público.
+- La partida vive en memoria: si se cierra el servidor, se pierde.
 
-**Resultado esperado:** La calculadora muestra mensajes de error indicando que los campos obligatorios no pueden estar en blanco y permite la modificación para realizar nuevos cálculos con valores apropiados.
+## Equivalencias con el Bang! clásico
 
-### Caso de prueba 4: Funcionalidad de reinicio de la calculadora
-**Descripción:** Verificar que los campos modificables sólo admiten valores numéricos y es resiliente.
+| Aquí | Clásico | Aquí | Clásico |
+|---|---|---|---|
+| ¡Pum! | Bang! | Bulto de café | Barril |
+| ¡Fallaste! | ¡Fallaste! | Olla a presión | Dinamita |
+| Aguapanela | Cerveza | Calabozo | Prisión |
+| Sancocho pa’ todos | Salón | Caballo de paso | Mustang |
+| Raponazo | ¡Pánico! | Binóculos | Mira telescópica |
+| ¡Suelte eso! | Cat Balou | Cauchera | Volcanic |
+| Tienda de la esquina | Almacén | Chancla | Schofield |
+| La Patasola | Indios | Escoba | Remington |
+| La Chiva | Diligencia | Bodoquera | Carabina |
+| Se ganó el chance | Wells Fargo | Tejo | Winchester |
+| Pólvora de diciembre | Gatling | Duelo | Duelo |
 
-**Pasos:**
-1. Navegar a la página web.
-2. Ingresar datos inválidos en el campo de valor del crédito.
-3. Validar que se genera un mensaje de error para solicitar un tipo de dato numérico.
-4. Ingresar un alto monto en la tasa de interés.
-5. Validar que se genera un error por la tasa de interés no razonable para los cálculos.
-6. Ingresar todos los datos de forma correcta.
-7. Validar que la tabla de cálculo se genera satisfactoriamente.
-8. Validar que el número de meses concuerda con el valor de meses existentes en el plazo de pago en años seleccionados.
+## Desarrollo
 
-**Resultado esperado:** Los campos muestran mensajes de error tras entregar valores inesperados y luego de entregar los datos esperados, la tabla de cálculos se genera satisfactoriamente.
+`npm test` corre las pruebas de reglas y 1500 partidas completas entre bots.
+Variables opcionales: `PORT` (puerto) y `RITMO` (milisegundos entre jugadas, 1100 por defecto).
+
+- `game.js`: reglas
+- `bot.js`: jugadores automáticos
+- `server.js`: sesión y conexión
+- `public/`: interfaz; los textos de cartas, roles y personajes están en `public/cartas.js`
+
+Fuentes Chango y Asap Condensed (licencia OFL) y qrcode-generator de Kazuhiko Arase (MIT), incluidos en `public/vendor`.

@@ -1,0 +1,12 @@
+{
+  "name": "pum-duelo-en-el-pueblo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Juego de roles ocultos estilo Bang! para jugar en familia por la red local",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/game.test.js"
+  },
+  "engines": { "node": ">=18" }
+}
