@@ -3,18 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f3b7d">
+<meta name="theme-color" content="#2e180b">
 <title>¡Pum! Duelo en el pueblo</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💥</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤠</text></svg>">
 <link rel="stylesheet" href="estilo.css">
 </head>
-<body>
+<body data-hora="tarde">
+<!-- El desierto de la Tatacoa. La hora del día avanza a medida que caen jugadores. -->
+<div id="cielo" aria-hidden="true">
+  <div class="stars"></div><div class="sun"></div>
+  <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice">
+    <path class="m1" d="M0 380 60 330 190 322 230 372 330 380 372 300 520 292 556 360 700 372 760 318 905 310 950 366 1060 374 1100 326 1200 318V600H0Z"/>
+    <path class="m2" d="M0 450 50 410 70 434 110 396 150 440 205 404 240 452 330 462 380 424 410 448 455 414 500 458 640 470 700 436 735 458 790 412 830 452 880 424 930 462 1040 470 1090 428 1130 456 1200 420V600H0Z"/>
+    <path class="g" d="M0 500Q300 470 620 496T1200 486V600H0Z"/>
+    <g class="c"><path d="M150 530V400q0-14 13-14t13 14v40h18v-26q0-9 9-9t9 9v46H176v70ZM150 480h-34v-50q0-9 9-9t9 9v32h16Z"/><path d="M1010 540V372q0-16 15-16t15 16v60h22v-34q0-10 10-10t10 10v54h-42v88ZM1010 470h-38v-56q0-10 10-10t10 10v38h18Z"/><path d="M640 520v-64q0-8 7-8t7 8v64Z"/></g>
+  </svg>
+  <div class="weed"></div>
+</div>
 <div id="app"></div>
+<canvas id="chispas" aria-hidden="true"></canvas>
 <div id="fx" aria-live="polite"></div>
 <div id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
 <script src="vendor/qrcode.js"></script>
 <script src="cartas.js"></script>
+<script src="escenas.js"></script>
+<script src="dados.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

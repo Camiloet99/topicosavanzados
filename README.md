@@ -1,6 +1,6 @@
 # ¡Pum! Duelo en el pueblo
 
-Juego de roles ocultos al estilo **Bang!**, en español y con sabor colombiano, para 3 a 7 personas en la red local.
+Juego de roles ocultos al estilo **Bang!**, en español, con ambiente western en el desierto de la Tatacoa, para 3 a 7 personas en la red local.
 Un equipo (computador o celular Android) hace de servidor y los demás entran desde el navegador. No instala dependencias ni necesita internet para jugar.
 
 ## Desde un computador
@@ -26,6 +26,15 @@ Si Windows pregunta por el firewall, permite el acceso en **redes privadas**.
 
 Sin wifi también sirve: activa la zona wifi del celular y que los demás se conecten a ella. Si el QR no aparece, usa la IP que muestra Android en los ajustes de red, con `:3000` al final.
 En iPhone no se puede correr el servidor, pero sí jugar.
+
+## Dos modos
+
+- **Dados** (el que viene escogido): cinco dados y hasta tres tiradas por turno. Deja hundido el botón para coger fuerza y suéltalo para tirar. La fuerza cambia cuánto ruedan, rebotan y giran los dados; el resultado siempre es al azar y no se puede manipular.
+- **Cartas**: el clásico de 80 cartas, con armas, distancias, duelos y calabozo.
+
+Quien organiza escoge el modo antes de empezar. Las reglas completas de cada uno están dentro del juego, en "Cómo se juega". La hora del día avanza a medida que caen jugadores, y de noche es el duelo final.
+
+Si el celular tiene activada la opción de reducir movimiento, el juego la respeta y casi no anima.
 
 ## La sesión
 
@@ -53,12 +62,13 @@ En iPhone no se puede correr el servidor, pero sí jugar.
 
 ## Desarrollo
 
-`npm test` corre las pruebas de reglas y 1500 partidas completas entre bots.
+`npm test` corre las pruebas de reglas y 1500 partidas completas entre bots en cada modo.
 Variables opcionales: `PORT` (puerto) y `RITMO` (milisegundos entre jugadas, 1100 por defecto).
 
-- `game.js`: reglas
+- `game.js`: reglas del modo de cartas y motor común
+- `dados.js`: reglas del modo de dados
 - `bot.js`: jugadores automáticos
 - `server.js`: sesión y conexión
-- `public/`: interfaz; los textos de cartas, roles y personajes están en `public/cartas.js`
+- `public/`: interfaz. Textos en `cartas.js`, bandeja y botón de fuerza en `dados.js`, animaciones y sonidos en `escenas.js`
 
-Fuentes Chango y Asap Condensed (licencia OFL) y qrcode-generator de Kazuhiko Arase (MIT), incluidos en `public/vendor`.
+Fuentes Rye y Asap Condensed (licencia OFL) y qrcode-generator de Kazuhiko Arase (MIT), incluidos en `public/vendor`.

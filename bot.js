@@ -47,7 +47,38 @@ function turn(g, p) {
   return { type: 'end' };
 }
 
+// ---------- modo de dados ----------
+function dice(g, p, q) {
+  if (q.kind === 'roll') {
+    const force = Math.round((0.2 + Math.random() * 0.8) * 100) / 100;
+    if (q.first) return { type: 'roll', keep: [], force };
+    const f = g.dice.faces;
+    const num = k => f.filter(x => x === k).length;
+    const foeAt = k => g.targets(p, k).some(o => hate(g, p, o) > 0.6);
+    const ally = o => o === p || (!g.trio && p.role === 'alguacil' && o.role === 'sheriff');
+    const want = k => k === 'tnt' ? true
+      : k === 'one' || k === 'two' ? foeAt(k)
+      : k === 'beer' ? g.alive().filter(ally).some(o => o.max - o.life >= 1)
+      : k === 'gatling' ? num(k) >= 2 || p.tracks >= 3
+      : g.pile <= 2;
+    const keep = f.map((k, i) => want(k) ? i : -1).filter(i => i >= 0);
+    if (keep.length === 5 || (num('tnt') === 2 && keep.length >= 3)) return { type: 'stop' };
+    return { type: 'roll', keep, force };
+  }
+  if (q.kind === 'track') return p.tracks < 2 && g.pile > 3 ? ['yes'] : [];
+  if (q.kind === 'double') return p.life >= p.max - 2 ? ['yes'] : [];
+  const rank = o => hate(g, p, o) + (g.trio || o.role === 'sheriff' ? 0 : (8 - o.life) / 20);
+  const list = q.choices.map(c => ({ c, o: g.byId(c.player) }));
+  if (q.kind === 'aim') return [list.sort((a, b) => rank(b.o) - rank(a.o))[0].c.id];
+  // dar vida o borrar huellas: primero a uno mismo, luego a quien convenga
+  const self = list.find(x => x.o === p);
+  if (self) return [self.c.id];
+  const friend = list.sort((a, b) => hate(g, p, a.o) - hate(g, p, b.o))[0];
+  return hate(g, p, friend.o) < 0 || !q.pass ? [friend.c.id] : [];
+}
+
 module.exports = function decide(g, p, q) {
+  if (g.dice !== undefined) return dice(g, p, q);
   if (q.kind === 'turn') return turn(g, p);
   const ch = q.choices;
   const desc = [...ch].sort((a, b) => (b.card ? val(b.card) : 0) - (a.card ? val(a.card) : 0));

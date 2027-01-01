@@ -95,6 +95,8 @@ class Game {
     return { ok: true };
   }
 
+  decide(p, q) { return decide(this, p, q); }
+
   // ---------- utilidades ----------
   say(text) { this.log.push(text); if (this.log.length > 60) this.log.shift(); }
   flash(type, text, extra) { this.fx = { n: this.fx.n + 1, type, text, ...extra }; }
@@ -126,7 +128,7 @@ class Game {
   // Pide una decisión. Devuelve la lista de ids escogidos (vacía si pasa), o la acción si es el turno.
   async ask(p, q) {
     q = { min: 1, max: 1, choices: [], pass: null, ...q, id: ++this.promptN };
-    if (p.bot || p.auto) { await this.pause(); return decide(this, p, q); }
+    if (p.bot || p.auto) { await this.pause(); return this.decide(p, q); }
     if (this.stopped) throw new Over();
     const ans = await new Promise((resolve, reject) => { this.pending = { p, q, resolve, reject }; this.onChange(); });
     if (this.stopped) throw new Over();
@@ -160,7 +162,7 @@ class Game {
     const p = this.byId(pid);
     if (!p || p.bot) return;
     p.auto = on;
-    if (on && this.pending && this.pending.p === p) this.settle(decide(this, p, this.pending.q));
+    if (on && this.pending && this.pending.p === p) this.settle(this.decide(p, this.pending.q));
     this.onChange();
   }
   stop() {
@@ -176,7 +178,7 @@ class Game {
     const seen = cards.filter(Boolean);
     this.discard.push(...seen);
     const ok = seen.some(good);
-    this.flash('flip', `${why}: ${ok ? 'se salvó' : 'de malas'}`, { cards: seen });
+    this.flash('flip', `${why}: ${ok ? 'se salvó' : 'de malas'}`, { cards: seen, ok, player: p.id });
     this.say(`${p.name} destapa por ${why}: ${ok ? '¡se salvó!' : 'de malas.'}`);
     await this.pause(1.6);
     return ok;
@@ -190,11 +192,11 @@ class Game {
       const beers = this.alive().length > 2 ? p.hand.filter(c => c.k === 'beer') : [];
       if (beers.length) {
         const [id] = await this.ask(p, { kind: 'save', text: '¡Estás por caer! ¿Te tomas una Aguapanela?', choices: beers.map(card => ({ id: card.id, card })), pass: 'Dejarse caer' });
-        if (id) { this.drop(p, id); p.life++; this.say(`${p.name} se salva con una Aguapanela.`); continue; }
+        if (id) { this.drop(p, id); p.life++; this.say(`${p.name} se salva con una Aguapanela.`); this.flash('heal', '+1', { player: p.id }); await this.pause(0.8); continue; }
       }
       if (p.char === 'abuela' && p.hand.length >= 2) {
         const ids = await this.ask(p, { kind: 'heal', text: '¡Estás por caer! Bota 2 cartas para recuperar 1 vida.', min: 2, max: 2, choices: p.hand.map(card => ({ id: card.id, card })), pass: 'Dejarse caer' });
-        if (ids.length) { ids.forEach(id => this.drop(p, id)); p.life++; this.say(`${p.name} saca un remedio casero.`); continue; }
+        if (ids.length) { ids.forEach(id => this.drop(p, id)); p.life++; this.say(`${p.name} saca un remedio casero.`); this.flash('heal', '+1', { player: p.id }); await this.pause(0.8); continue; }
       }
       return this.die(p, src);
     }
@@ -228,6 +230,7 @@ class Game {
     if (this.trio) {
       if (killer && killer !== dead && TRIO[killer.role] === dead.role) win(`Ganó ${killer.name}: cumplió su misión`, [killer]);
       if (alive.length === 1) win(`Ganó ${alive[0].name}: de último en pie`, alive);
+      if (!alive.length) win('No quedó nadie en pie', []);
       return;
     }
     const team = (...r) => this.players.filter(p => r.includes(p.role));
@@ -281,7 +284,7 @@ class Game {
       this.discard.push(card); this.bangs++;
       this.noteAttack(p, t);
       this.say(`${p.name} le hace ¡Pum! a ${t.name}.`);
-      this.flash('bang', '¡PUM!', { sub: `${p.name} ataca a ${t.name}`, player: t.id });
+      this.flash('bang', '¡PUM!', { sub: `${p.name} ataca a ${t.name}`, from: p.id, player: t.id });
       await this.pause();
       return this.shoot(p, t, p.char === 'mama' ? 2 : 1, 'un ¡Pum!');
     }
@@ -291,12 +294,13 @@ class Game {
       owner.table.push(card);
       if (t) this.noteAttack(p, t);
       this.say(card.k === 'jail' ? `${p.name} manda a ${t.name} al Calabozo.` : `${p.name} pone ${def.n} en la mesa.`);
-      return this.pause(0.6);
+      this.flash('card', def.n, { cards: [card], from: p.id, player: owner.id });
+      return this.pause(0.9);
     }
     this.discard.push(card);
     this.say(`${p.name} juega ${def.n}${to}.`);
-    this.flash('card', def.n, { cards: [card], sub: p.name + to });
-    await this.pause();
+    this.flash('card', def.n, { cards: [card], sub: p.name + to, from: p.id, player: t ? t.id : p.id });
+    await this.pause(['duel', 'indians', 'gatling'].includes(card.k) ? 1.7 : 1.2);
     const heal = o => { if (o.life < o.max) o.life++; };
     switch (card.k) {
       case 'beer': heal(p); break;
@@ -365,7 +369,7 @@ class Game {
       if (got === 2) {
         const red = 'HD'.includes(second.s);
         this.say(`${p.name} muestra ${name(second)}${red ? ': es roja y roba otra.' : '.'}`);
-        this.flash('flip', red ? 'Roja: roba otra' : 'Negra: hasta ahí', { cards: [second] });
+        this.flash('flip', red ? 'Roja: roba otra' : 'Negra: hasta ahí', { cards: [second], ok: red, player: p.id });
         if (red) this.draw(p, 1);
         await this.pause(0.8);
       }
@@ -387,8 +391,8 @@ class Game {
       if (safe) this.after(p)[0].table.push(pot);
       else {
         this.discard.push(pot);
-        this.flash('bang', '¡PUM!', { sub: `Le explotó la olla a ${p.name}`, player: p.id });
-        await this.pause(); await this.hit(p, 3, null);
+        this.flash('boom', '¡PUM!', { sub: `Le explotó la olla a ${p.name}`, player: p.id });
+        await this.pause(1.8); await this.hit(p, 3, null);
         if (!p.alive) return;
       }
     }
@@ -406,7 +410,8 @@ class Game {
       if (a.type === 'heal') {
         a.cards.forEach(id => this.drop(p, id)); p.life++;
         this.say(`${p.name} bota 2 cartas y recupera 1 vida.`);
-        await this.pause(0.5);
+        this.flash('heal', '+1', { player: p.id });
+        await this.pause(0.8);
       } else await this.play(p, p.hand.find(c => c.id === a.card), a.target && this.byId(a.target));
     }
     if (!p.alive) return;
@@ -433,10 +438,10 @@ class Game {
     const w = this.pending;
     const mine = w && me && w.p === me;
     return {
-      trio: this.trio, current: this.current.id, deck: this.deck.length, top: this.discard[this.discard.length - 1] || null,
+      mode: 'cartas', trio: this.trio, current: this.current.id, deck: this.deck.length, top: this.discard[this.discard.length - 1] || null,
       shelf: this.shelf || null, log: this.log, fx: this.fx, result: this.result, waiting: w ? w.p.id : null,
       players: this.players.map(p => ({
-        id: p.id, name: p.name, bot: p.bot, auto: p.auto, char: p.char, life: p.life, max: p.max, alive: p.alive, table: p.table, cards: p.hand.length,
+        id: p.id, name: p.name, bot: p.bot, auto: p.auto, char: p.char, life: Math.max(0, p.life), max: p.max, alive: p.alive, table: p.table, cards: p.hand.length,
         range: this.weapon(p) ? CARDS[this.weapon(p).k].r : 1,
         dist: me && me !== p && me.alive && p.alive ? this.distance(me, p) : null,
         role: p === me || p.role === 'sheriff' || !p.alive || this.trio || this.result ? p.role : null
@@ -446,4 +451,4 @@ class Game {
     };
   }
 }
-module.exports = { Game, newDeck };
+module.exports = { Game, newDeck, Over };

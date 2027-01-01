@@ -6,6 +6,7 @@ const dgram = require('dgram');
 const path = require('path');
 const crypto = require('crypto');
 const { Game } = require('./game.js');
+const { DiceGame } = require('./dados.js');
 
 const PUBLIC = path.join(__dirname, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
@@ -16,6 +17,7 @@ let port = +process.env.PORT || 3000;
 
 let seats = [];            // { id, token, name, bot, gone }
 let game = null;
+let mode = 'dados';        // o 'cartas'
 const clients = new Set(); // { res, token }
 const rid = n => crypto.randomBytes(n).toString('hex');
 
@@ -44,7 +46,7 @@ function stateFor(token) {
   const me = seats.find(s => s.token === token);
   const h = host();
   return {
-    you: me ? me.id : null, host: h ? h.id : null, urls: urls(), max: MAX,
+    you: me ? me.id : null, host: h ? h.id : null, urls: urls(), max: MAX, mode,
     seats: seats.map(s => ({ id: s.id, name: s.name, bot: !!s.bot, online: online(s) })),
     game: game ? game.view(me && me.id) : null
   };
@@ -99,11 +101,16 @@ const hostActions = {
     const name = BOTS.find(n => !seats.some(s => s.name.toLowerCase() === n.toLowerCase()));
     seats.push({ id: rid(4), token: null, name, bot: true });
   },
+  mode(b) {
+    if (game) return 'Espera a que termine la partida.';
+    if (b.id !== 'dados' && b.id !== 'cartas') return 'Ese modo no existe.';
+    mode = b.id;
+  },
   kick(b) { if (!game) seats = seats.filter(s => s.id !== b.id); },
   start() {
     if (game) return 'Ya hay una partida en curso.';
     if (seats.length < 3) return 'Faltan jugadores: mínimo 3.';
-    const g = game = new Game(seats, { delay: DELAY, onChange: () => { if (game === g) broadcast(); } });
+    const g = game = new (mode === 'dados' ? DiceGame : Game)(seats, { delay: DELAY, onChange: () => { if (game === g) broadcast(); } });
     g.run().catch(e => { console.error('Error en la partida:', e); if (game === g) { game = null; broadcast(); } });
   },
   lobby() { if (game) { const g = game; game = null; g.stop(); } }

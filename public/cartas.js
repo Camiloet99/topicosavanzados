@@ -34,22 +34,22 @@
     volcanic: '10S 10C', schofield: 'JC QC KS', remington: 'KC', carabine: 'AC', winchester: '8S'
   };
   const CHARS = {
-    aguante: { n: 'Don Aguante', i: '🧔', l: 4, d: 'Cada vez que pierde una vida, roba una carta.' },
-    suerte: { n: 'Doña Suerte', i: '💃', l: 4, d: 'Muestra la segunda carta que roba en su turno: si es roja, roba otra.' },
-    malabarista: { n: 'La Malabarista', i: '🤹', l: 4, d: 'Usa los ¡Pum! como ¡Fallaste! y al revés.' },
-    cobrador: { n: 'El Cobrador', i: '🧾', l: 3, d: 'Cuando alguien le quita una vida, le roba una carta de la mano.' },
-    chismosa: { n: 'La Tía Chismosa', i: '👵', l: 4, d: 'Puede robar su primera carta de la mano de otra persona.' },
-    cafetero: { n: 'El Cafetero', i: '👨‍🌾', l: 4, d: 'Siempre tiene un Bulto de café incorporado.' },
-    bruja: { n: 'La Bruja', i: '🔮', l: 4, d: 'Mira tres cartas del mazo y se queda con dos.' },
-    suertudo: { n: 'El Suertudo', i: '🍀', l: 4, d: 'Cuando se destapa una carta por él, salen dos y vale la mejor.' },
-    chalan: { n: 'El Chalán', i: '🤠', l: 3, d: 'Todos lo ven a 1 más de distancia.' },
-    reciclador: { n: 'El Reciclador', i: '♻️', l: 4, d: 'Puede robar su primera carta del descarte.' },
-    vecina: { n: 'La Vecina', i: '🪟', l: 4, d: 'Ve a todos a 1 menos de distancia.' },
-    abuela: { n: 'La Abuela', i: '🧶', l: 4, d: 'En su turno, o a punto de caer, bota 2 cartas para recuperar 1 vida.' },
-    mama: { n: 'La Mamá', i: '🩴', l: 4, d: 'Para esquivar sus ¡Pum! se necesitan dos ¡Fallaste!' },
-    rebusque: { n: 'El del Rebusque', i: '🛒', l: 4, d: 'Cuando se queda sin cartas en la mano, roba una.' },
-    heredero: { n: 'El Heredero', i: '🎩', l: 4, d: 'Cuando alguien cae, se queda con todas sus cartas.' },
-    acelerado: { n: 'El Acelerado', i: '🛵', l: 4, d: 'Puede jugar todos los ¡Pum! que quiera en su turno.' }
+    aguante: { n: 'Don Aguante', i: '🧔', l: 4, d: 'Cada vez que pierde una vida, roba una carta.', dl: 8, dd: 'Cuando le pegan puede coger una huella en vez de perder una vida (no aplica con dinamita ni con la Patasola).' },
+    suerte: { n: 'Doña Suerte', i: '💃', l: 4, d: 'Muestra la segunda carta que roba en su turno: si es roja, roba otra.', dl: 8, dd: 'Puede volver a tirar las dinamitas, mientras no junte tres.' },
+    malabarista: { n: 'La Malabarista', i: '🤹', l: 4, d: 'Usa los ¡Pum! como ¡Fallaste! y al revés.', dl: 8, dd: 'Usa los tiros de 1 como de 2 y al revés.' },
+    cobrador: { n: 'El Cobrador', i: '🧾', l: 3, d: 'Cuando alguien le quita una vida, le roba una carta de la mano.', dl: 7, dd: 'Quien le quite vidas coge una huella.' },
+    chismosa: { n: 'La Tía Chismosa', i: '👵', l: 4, d: 'Puede robar su primera carta de la mano de otra persona.', dl: 9, dd: 'Con 4 vidas o menos, cada Aguapanela que se toma le da 2.' },
+    cafetero: { n: 'El Cafetero', i: '👨‍🌾', l: 4, d: 'Siempre tiene un Bulto de café incorporado.', dl: 7, dd: 'La Patasola nunca le quita más de una vida.' },
+    bruja: { n: 'La Bruja', i: '🔮', l: 4, d: 'Mira tres cartas del mazo y se queda con dos.', dl: 7, dd: 'Por cada Pólvora que saque, le borra una huella a quien quiera.' },
+    suertudo: { n: 'El Suertudo', i: '🍀', l: 4, d: 'Cuando se destapa una carta por él, salen dos y vale la mejor.', dl: 8, dd: 'Puede tirar una vez más: cuatro en total.' },
+    chalan: { n: 'El Chalán', i: '🤠', l: 3, d: 'Todos lo ven a 1 más de distancia.', dl: 9, dd: 'La Pólvora no le hace daño.' },
+    reciclador: { n: 'El Reciclador', i: '♻️', l: 4, d: 'Puede robar su primera carta del descarte.', dl: 8, dd: 'Cada vez que pierde vidas, bota una de sus huellas.' },
+    vecina: { n: 'La Vecina', i: '🪟', l: 4, d: 'Ve a todos a 1 menos de distancia.', dl: 9, dd: 'Sus tiros de 1 y de 2 también llegan un puesto más lejos.' },
+    abuela: { n: 'La Abuela', i: '🧶', l: 4, d: 'En su turno, o a punto de caer, bota 2 cartas para recuperar 1 vida.', dl: 8, dd: 'Al empezar su turno le da 1 vida a quien quiera, incluso a sí misma.' },
+    mama: { n: 'La Mamá', i: '🩴', l: 4, d: 'Para esquivar sus ¡Pum! se necesitan dos ¡Fallaste!', dl: 8, dd: 'Una vez por turno puede gastar una Aguapanela para que un tiro pegue doble.' },
+    rebusque: { n: 'El del Rebusque', i: '🛒', l: 4, d: 'Cuando se queda sin cartas en la mano, roba una.', dl: 8, dd: 'Si termina sin tiros de 1 ni de 2, recupera 2 vidas.' },
+    heredero: { n: 'El Heredero', i: '🎩', l: 4, d: 'Cuando alguien cae, se queda con todas sus cartas.', dl: 9, dd: 'Cada vez que alguien cae, recupera 2 vidas.' },
+    acelerado: { n: 'El Acelerado', i: '🛵', l: 4, d: 'Puede jugar todos los ¡Pum! que quiera en su turno.', dl: 8, dd: 'Le bastan 2 Pólvoras, en vez de 3, para dispararles a todos.' }
   };
   const ROLES = {
     sheriff: { n: 'Sheriff', i: '🎖️', d: 'Elimina a todos los Forajidos y al Renegado. Todos saben quién eres.' },
@@ -59,6 +59,14 @@
   };
   // Con tres personas los roles están a la vista y cada quien persigue a otro.
   const TRIO = { alguacil: 'renegado', renegado: 'forajido', forajido: 'alguacil' };
-  const api = { CARDS, DECK, CHARS, ROLES, TRIO };
+  const FACES = {
+    one: { n: 'Tiro de 1', d: 'Le quita 1 vida a alguien que esté a un puesto de ti.' },
+    two: { n: 'Tiro de 2', d: 'Le quita 1 vida a alguien que esté a dos puestos. Cuando quedan dos o tres, vale como tiro de 1.' },
+    beer: { n: 'Aguapanela', i: '🍵', d: 'Una vida para quien quieras, incluso tú.' },
+    gatling: { n: 'Pólvora', i: '🎆', d: 'Si juntas 3, todos los demás pierden 1 vida y tú botas tus huellas.' },
+    track: { n: 'Huella', i: '👣', d: 'Coges una huella apenas sale. Cuando se acaban las 9, llega la Patasola: cada quien pierde una vida por huella.' },
+    tnt: { n: 'Dinamita', i: '🧨', d: 'No se puede volver a tirar. Si juntas 3, pierdes 1 vida y se acaba tu turno.' }
+  };
+  const api = { FACES, CARDS, DECK, CHARS, ROLES, TRIO };
   if (typeof module !== 'undefined') module.exports = api; else root.CARTAS = api;
 })(this);
